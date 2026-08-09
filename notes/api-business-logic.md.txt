@@ -1,524 +1,380 @@
-# Backend API Logic — My Mental Model
+============================================================
+ BACKEND API LOGIC — MY MENTAL MODEL
+============================================================
 
-Whenever I create an API, **DO NOT START WITH CODE.**
+Whenever I create an API: DO NOT START WITH CODE.
 
 First figure out what the system should do.
 
----
 
-## STEP 1 — What does the user want?
+============================================================
+ STEP 1 — What does the user want?
+============================================================
 
 Understand the user's action.
 
-Ask:
-
-> What is the user trying to accomplish?
+Ask: What is the user trying to accomplish?
 
 Example:
-
-```text
-User clicks "Add All Favorites to Cart"
-```
+    User clicks "Add All Favorites to Cart"
 
 Translate that into a simple sentence:
+    The user wants every favorited product
+    to be added to their cart.
 
-```text
-The user wants every favorited product
-to be added to their cart.
-```
 
----
+============================================================
+ STEP 2 — What are the business rules?
+============================================================
 
-## STEP 2 — What are the business rules?
-
-Ask:
-
-> What MUST happen?
+Ask: What MUST happen?
 
 Write the rules in plain English.
 
 Example:
+    1. Get the user's favorites.
+    2. Check every favorite product.
+    3. If the product is already in the cart:
+           increase its quantity by 1.
+    4. If the product is not in the cart:
+           create a new cart item with quantity 1.
+    5. Save the changes.
 
-```text
-1. Get the user's favorites.
-2. Check every favorite product.
-3. If the product is already in the cart:
-      increase its quantity by 1.
-4. If the product is not in the cart:
-      create a new cart item with quantity 1.
-5. Save the changes.
-```
+These rules are the actual business logic.
 
-These rules are the actual **business logic**.
 
----
+============================================================
+ STEP 3 — What data do I need?
+============================================================
 
-## STEP 3 — What data do I need?
-
-Ask:
-
-> What information do I need to make these decisions?
+Ask: What information do I need to make these decisions?
 
 Example:
+    User
+    Favorites
+    Products
+    Cart
 
-```text
-User
-Favorites
-Products
-Cart
-```
+Where the data comes from:
+    email -> User -> Favorites -> Product -> Cart
 
-Then determine where the data comes from:
 
-```text
-email
-  ↓
-User
-  ↓
-Favorites
-  ↓
-Product
-  ↓
-Cart
-```
-
----
-
-## STEP 4 — What decisions exist?
+============================================================
+ STEP 4 — What decisions exist?
+============================================================
 
 Find every situation where the system needs to make a choice.
 
-Ask:
-
-> What can happen?
+Ask: What can happen?
 
 Example:
-
-```text
-For each favorite:
+    For each favorite:
 
         Is the product already in the cart?
-                 /          \
-               YES           NO
-                ↓             ↓
-        Increase quantity   Create cart item
-```
+
+            YES -> Increase quantity
+            NO  -> Create cart item
 
 This is one of the MOST important steps.
 
----
 
-## STEP 5 — What changes in the system?
+============================================================
+ STEP 5 — What changes in the system?
+============================================================
 
-Ask:
+Ask: What should be different after this API runs?
 
-> What should be different after this API runs?
+Think about: state before -> state after.
 
-Think about **state before → state after**.
+BEFORE:
+    Cart:
+    Nike Shoes -> quantity 2
 
-Example:
-
-### BEFORE
-
-```text
-Cart:
-
-Nike Shoes → quantity 2
-```
-
-### AFTER
-
-```text
-Cart:
-
-Nike Shoes → quantity 3
-Adidas     → quantity 1
-Puma       → quantity 1
-```
+AFTER:
+    Cart:
+    Nike Shoes -> quantity 3
+    Adidas     -> quantity 1
+    Puma       -> quantity 1
 
 The API is changing the system's state.
 
----
 
-## STEP 6 — Think about edge cases
+============================================================
+ STEP 6 — Think about edge cases
+============================================================
 
 Ask:
+    What if the user doesn't exist?
+    What if there are no favorites?
+    What if the cart is empty?
+    What if the product is already in the cart?
+    What if the product isn't in the cart?
+    What if the product no longer exists?
+    What if something is invalid?
 
-```text
-What if the user doesn't exist?
+Not every edge case needs complicated code,
+but I should THINK about them.
 
-What if there are no favorites?
 
-What if the cart is empty?
-
-What if the product is already in the cart?
-
-What if the product isn't in the cart?
-
-What if the product no longer exists?
-
-What if something is invalid?
-```
-
-Not every edge case needs complicated code, but I should THINK about them.
-
----
-
-## STEP 7 — Write the algorithm in plain English
+============================================================
+ STEP 7 — Write the algorithm in plain English
+============================================================
 
 Before Java, write the logic like this:
 
-```text
-Get user
+    Get user
+    Get user's favorites
+    Get user's cart
 
-Get user's favorites
+    For every favorite:
+        Find the matching product in the cart
 
-Get user's cart
+        If it exists:
+            Increase quantity by 1
+        Otherwise:
+            Create a new cart item
+            Set quantity to 1
 
-For every favorite:
-    Find the matching product in the cart
-
-    If it exists:
-        Increase quantity by 1
-
-    Otherwise:
-        Create a new cart item
-        Set quantity to 1
-
-Save changes
-```
+    Save changes
 
 If I cannot explain the logic in plain English,
+I am not ready to code it yet.
 
-**I am not ready to code it yet.**
 
----
-
-## STEP 8 — NOW choose the Java tools
+============================================================
+ STEP 8 — NOW choose the Java tools
+============================================================
 
 Only after understanding the logic should I ask:
-
-> How do I implement this in Java?
+    How do I implement this in Java?
 
 Now I can think about:
+    for
+    if / else
+    stream()
+    filter()
+    findFirst()
+    anyMatch()
+    Optional
+    List
+    DTO
+    Entity
+    Repository methods
 
-```text
-for
-if / else
-stream()
-filter()
-findFirst()
-anyMatch()
-Optional
-List
-DTO
-Entity
-Repository methods
-```
-
-These are just **tools for implementing the logic**.
-
+These are just tools for implementing the logic.
 Don't let the Java methods determine the business logic.
 
----
 
-## STEP 9 — Design the repository operations
+============================================================
+ STEP 9 — Design the repository operations
+============================================================
 
-Now ask:
-
-> What database operations do I actually need?
+Now ask: What database operations do I actually need?
 
 Example:
-
-```java
-findByEmail(...)
-findByUser(...)
-findByUserAndProduct(...)
-save(...)
-saveAll(...)
-```
+    findByEmail(...)
+    findByUser(...)
+    findByUserAndProduct(...)
+    save(...)
+    saveAll(...)
 
 Think:
-
-```text
-BUSINESS LOGIC
-      ↓
-"What data do I need?"
-      ↓
-REPOSITORY METHODS
-```
+    BUSINESS LOGIC
+        -> "What data do I need?"
+        -> REPOSITORY METHODS
 
 NOT:
+    "What repository method do I know?"
+        -> "Maybe I can build my logic around it?"
 
-```text
-"What repository method do I know?"
-      ↓
-"Maybe I can build my logic around it?"
-```
 
----
+============================================================
+ STEP 10 — Design the service
+============================================================
 
-## STEP 10 — Design the service
-
-The service should basically translate my business rules into code.
+The service should basically translate my business rules
+into code.
 
 Example:
 
-```java
-public void addAllToCart(String email) {
+    public void addAllToCart(String email) {
 
-    // Get user
+        // Get user
 
-    // Get favorites
+        // Get favorites
 
-    // Get cart
+        // Get cart
 
-    // For each favorite
-        // Check if product is already in cart
+        // For each favorite
+            // Check if product is already in cart
 
-        // YES → increase quantity
+            // YES -> increase quantity
 
-        // NO → create cart item
+            // NO -> create cart item
 
-    // Save changes
-}
-```
+        // Save changes
+    }
 
-The service is where the **business decisions** happen.
+The service is where the business decisions happen.
 
----
 
-## STEP 11 — Design the controller/API
+============================================================
+ STEP 11 — Design the controller/API
+============================================================
 
 Only after the service logic is clear.
 
 Ask:
-
-```text
-What HTTP method?
-
-What endpoint?
-
-What input?
-
-What response?
-```
+    What HTTP method?
+    What endpoint?
+    What input?
+    What response?
 
 Example:
+    POST /cart/add-favorites
 
-```text
-POST /cart/add-favorites
+    Input:
+        Authenticated user
 
-Input:
-Authenticated user
+    Service:
+        addAllToCart()
 
-Service:
-addAllToCart()
-
-Response:
-Success / updated cart
-```
+    Response:
+        Success / updated cart
 
 The controller should generally be thin:
 
-```text
-Controller
-    ↓
-Service
-    ↓
-Repository
-    ↓
-Database
-```
+    Controller -> Service -> Repository -> Database
 
----
 
-# THE MOST IMPORTANT QUESTIONS
+============================================================
+ THE MOST IMPORTANT QUESTIONS
+============================================================
 
 Whenever I create ANY API, ask these in order:
 
-```text
-1. What does the user want?
+    1.  What does the user want?
+    2.  What are the business rules?
+    3.  What data do I need?
+    4.  What decisions exist?
+    5.  What changes in the system?
+    6.  What are the edge cases?
+    7.  Can I explain the algorithm in plain English?
+    8.  What Java tools implement that algorithm?
+    9.  What repository/database operations do I need?
+    10. What should the API return?
 
-2. What are the business rules?
 
-3. What data do I need?
+============================================================
+ THE CORE MENTAL MODEL
+============================================================
 
-4. What decisions exist?
+    USER INTENT
+        -> BUSINESS RULES
+        -> DATA NEEDED
+        -> DECISIONS
+        -> STATE CHANGES
+        -> DATABASE OPERATIONS
+        -> API RESPONSE
 
-5. What changes in the system?
+Most important question:
+    What must be true before and after this API runs?
 
-6. What are the edge cases?
 
-7. Can I explain the algorithm in plain English?
+============================================================
+ DON'T START HERE (X)
+============================================================
 
-8. What Java tools implement that algorithm?
+    "What stream method should I use?"
+    "What repository method should I create?"
+    "Should I use map()?"
+    "Should I use filter()?"
+    "How do I write this in Java?"
 
-9. What repository/database operations do I need?
 
-10. What should the API return?
-```
+============================================================
+ START HERE (OK)
+============================================================
 
----
+    "What is supposed to happen?"
+    "What rules must be followed?"
+    "What data do I need?"
+    "What decisions need to be made?"
+    "What changes after the operation?"
 
-# THE CORE MENTAL MODEL
 
-Remember this:
+============================================================
+ EXAMPLE — Add All Favorites to Cart
+============================================================
 
-```text
-USER INTENT
-     ↓
-BUSINESS RULES
-     ↓
-DATA NEEDED
-     ↓
-DECISIONS
-     ↓
-STATE CHANGES
-     ↓
-DATABASE OPERATIONS
-     ↓
-API RESPONSE
-```
+1. USER INTENT
+    User wants all favorites added to cart.
 
-And the most important question:
+2. BUSINESS RULES
+    Favorite already in cart -> quantity + 1
+    Favorite not in cart     -> create quantity 1
 
-> **What must be true before and after this API runs?**
+3. DATA NEEDED
+    User
+    Favorites
+    Cart
+    Products
 
----
+4. DECISION
+    Does cart contain this product?
+        YES -> quantity++
+        NO  -> create CartEntity
 
-# DON'T START HERE ❌
+5. STATE CHANGE
+    Existing cart item:
+        quantity 2 -> quantity 3
+    New cart item:
+        doesn't exist -> quantity 1
 
-```text
-"What stream method should I use?"
+6. ALGORITHM
+    Get user
+    Get favorites
+    Get cart
 
-"What repository method should I create?"
+    For each favorite:
+        Find matching cart item
 
-"Should I use map()?"
+        If found:
+            quantity++
+        Else:
+            create new cart item
 
-"Should I use filter()?"
+    Save changes
 
-"How do I write this in Java?"
-```
+7. JAVA IMPLEMENTATION
+    Now choose:
+        for
+        stream
+        filter
+        findFirst
+        Optional
+        repository methods
+        entities
+        etc.
 
-# START HERE ✅
+    The Java comes LAST.
 
-```text
-"What is supposed to happen?"
 
-"What rules must be followed?"
-
-"What data do I need?"
-
-"What decisions need to be made?"
-
-"What changes after the operation?"
-```
-
----
-
-# Example — Add All Favorites to Cart
-
-### 1. USER INTENT
-
-```text
-User wants all favorites added to cart.
-```
-
-### 2. BUSINESS RULES
-
-```text
-Favorite already in cart → quantity + 1
-Favorite not in cart → create quantity 1
-```
-
-### 3. DATA NEEDED
-
-```text
-User
-Favorites
-Cart
-Products
-```
-
-### 4. DECISION
-
-```text
-Does cart contain this product?
-
-YES → quantity++
-NO  → create CartEntity
-```
-
-### 5. STATE CHANGE
-
-```text
-Existing cart item:
-quantity 2 → quantity 3
-
-New cart item:
-doesn't exist → quantity 1
-```
-
-### 6. ALGORITHM
-
-```text
-Get user
-Get favorites
-Get cart
-
-For each favorite:
-    Find matching cart item
-
-    If found:
-        quantity++
-
-    Else:
-        create new cart item
-
-Save changes
-```
-
-### 7. JAVA IMPLEMENTATION
-
-```text
-Now choose:
-for
-stream
-filter
-findFirst
-Optional
-repository methods
-entities
-etc.
-```
-
-**The Java comes LAST.**
-
----
-
-## Goal
+============================================================
+ GOAL
+============================================================
 
 Eventually, I want my brain to automatically do this:
 
-```text
-Requirement
-    ↓
-"What should happen?"
-    ↓
-Rules
-    ↓
-Data
-    ↓
-Decisions
-    ↓
-State changes
-    ↓
-Algorithm
-    ↓
-Java
-```
+    Requirement
+        -> "What should happen?"
+        -> Rules
+        -> Data
+        -> Decisions
+        -> State changes
+        -> Algorithm
+        -> Java
 
-**Don't memorize solutions.**
-
-Learn to **design the behavior first**, then use Java to express it.
+Don't memorize solutions.
+Learn to design the behavior first,
+then use Java to express it.
