@@ -1,0 +1,267 @@
+# 🐳 Docker Compose Cheat Sheet
+
+A beginner-friendly reference for Docker Compose commands, flags, YAML configuration, and common workflows.
+
+## 1. What is Docker Compose?
+
+Docker Compose is a tool used to define and manage multiple Docker containers using a single YAML configuration file.
+
+Instead of manually creating and starting each container, Docker Compose allows you to manage all your services with simple commands.
+
+**Example project services:**
+- PostgreSQL – Database
+- Spring Boot – Backend
+- React – Frontend
+
+### Basic Concepts
+
+| Concept | Meaning |
+|---|---|
+| Docker | Platform for building and running containers. |
+| Docker Compose | Tool for managing multiple containers. |
+| Image | Template used to create a container. |
+| Container | Running instance of an image. |
+| Volume | Stores persistent data. |
+| Service | Defines how a container should run. |
+| `compose.yaml` | Configuration file for Docker Compose. |
+
+---
+
+## 2. Essential Docker Compose Commands
+
+### Starting and Stopping Containers
+
+| Command | Description |
+|---|---|
+| `docker compose up` | Creates and starts containers. |
+| `docker compose up -d` | Starts containers in the background. |
+| `docker compose down` | Stops and removes containers and networks. |
+| `docker compose stop` | Stops containers without removing them. |
+| `docker compose start` | Starts previously stopped containers. |
+| `docker compose restart` | Restarts containers. |
+
+**Example:**
+
+```bash
+docker compose up -d
+```
+
+Starts all services in the background.
+
+### Checking Container Status and Logs
+
+| Command | Description |
+|---|---|
+| `docker compose ps` | Lists Compose containers and their status. |
+| `docker compose logs` | Displays service logs. |
+| `docker compose logs -f` | Follows logs in real time. |
+| `docker compose top` | Displays processes running inside containers. |
+
+**Example:**
+
+```bash
+docker compose logs -f postgres
+```
+
+Displays PostgreSQL logs continuously.
+
+### Building and Updating Images
+
+| Command | Description |
+|---|---|
+| `docker compose build` | Builds or rebuilds service images. |
+| `docker compose up --build` | Builds images before starting services. |
+| `docker compose pull` | Downloads service images. |
+| `docker compose push` | Pushes service images to a registry. |
+
+**Example:**
+
+```bash
+docker compose up -d --build
+```
+
+Rebuilds the required images and starts the services.
+
+### Executing Commands Inside Containers
+
+| Command | Description |
+|---|---|
+| `docker compose exec postgres bash` | Opens a Bash shell inside the PostgreSQL container. |
+| `docker compose exec postgres sh` | Opens a shell inside the container. |
+| `docker compose exec postgres psql -U admin` | Opens the PostgreSQL command-line client. |
+
+**Example:**
+
+```bash
+docker compose exec postgres sh
+```
+
+Allows you to interact with the container's environment.
+
+---
+
+## 3. Common Docker Compose Flags
+
+| Flag | Description |
+|---|---|
+| `-d` | Detached mode; runs containers in the background. |
+| `-f` | Specifies a Compose configuration file. |
+| `-p` | Specifies a project name. |
+| `--build` | Builds images before starting containers. |
+| `--force-recreate` | Forces containers to be recreated. |
+| `--remove-orphans` | Removes containers for services no longer defined in the Compose file. |
+| `-v` | Removes Compose-managed volumes when used with `down`. |
+
+**Example:**
+
+```bash
+docker compose down -v
+```
+
+> [!WARNING]
+> This command removes Compose-managed volumes. If your PostgreSQL database uses a named volume, its stored data will be deleted.
+
+---
+
+## 4. Understanding Docker Compose YAML
+
+Example PostgreSQL configuration:
+
+```yaml
+services:
+  postgres:
+    image: postgres:16
+    container_name: tracenest-postgres
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
+```
+
+### Configuration Breakdown
+
+| Configuration | Meaning |
+|---|---|
+| `services` | Defines the services used by the application. |
+| `postgres` | Name of the service. |
+| `image` | Specifies the Docker image. |
+| `container_name` | Assigns a custom container name. |
+| `environment` | Defines environment variables. |
+| `ports` | Maps host ports to container ports. |
+| `volumes` | Mounts persistent storage. |
+| `postgres_data` | Named Docker volume. |
+
+### Understanding Port Mapping
+
+```yaml
+ports:
+  - "5432:5432"
+```
+
+Port mapping follows this format:
+
+```text
+HOST_PORT:CONTAINER_PORT
+```
+
+- Host port: Port accessible from your computer.
+- Container port: Port used by the application inside the container.
+
+### Understanding Environment Variables
+
+```yaml
+environment:
+  POSTGRES_DB: ${POSTGRES_DB}
+```
+
+Docker Compose substitutes `${POSTGRES_DB}` with the value defined in your `.env` file.
+
+Example `.env`:
+
+```env
+POSTGRES_DB=tracenest
+POSTGRES_USER=admin
+POSTGRES_PASSWORD=your_password
+```
+
+> Keep your `.env` file private. Do not commit credentials or passwords to GitHub. Add `.env` to `.gitignore` and commit a `.env.example` containing placeholder values instead.
+
+---
+
+## 5. Common Docker Compose Workflow
+
+These are commands commonly used when developing an application.
+
+| Situation | Command |
+|---|---|
+| First-time startup | `docker compose up -d` |
+| Check container status | `docker compose ps` |
+| View PostgreSQL logs | `docker compose logs -f postgres` |
+| Stop services | `docker compose stop` |
+| Start stopped services | `docker compose start` |
+| Shut down services | `docker compose down` |
+| Rebuild and start services | `docker compose up -d --build` |
+
+---
+
+## 6. Quick Reference
+
+```bash
+# Start all services
+docker compose up -d
+
+# Check running containers
+docker compose ps
+
+# View logs
+docker compose logs -f
+
+# View specific service logs
+docker compose logs -f postgres
+
+# Stop services
+docker compose stop
+
+# Start stopped services
+docker compose start
+
+# Restart services
+docker compose restart
+
+# Rebuild images and start services
+docker compose up -d --build
+
+# Stop and remove containers and networks
+docker compose down
+
+# Stop and remove containers, networks, and volumes
+docker compose down -v
+```
+
+---
+
+## 7. Learning Notes
+
+Recommended concepts to understand while learning Docker Compose:
+
+- [ ] Docker images and containers
+- [ ] Services and container lifecycle
+- [ ] Port mapping
+- [ ] Environment variables
+- [ ] `.env` files
+- [ ] Docker volumes and persistent storage
+- [ ] Docker networks
+- [ ] Dockerfiles
+- [ ] Container logs and debugging
+
+**Remember:** You don't need to memorize every command. Focus on understanding what each command does and when to use it.
